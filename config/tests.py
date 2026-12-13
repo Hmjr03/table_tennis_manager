@@ -298,7 +298,7 @@ class ProgressiveWebAppTests(TestCase):
     def test_stylesheet_url_changes_with_the_current_interface_release(self):
         response = self.client.get(reverse("accounts:login"))
 
-        self.assertContains(response, "/static/css/styles.css?v=8")
+        self.assertContains(response, "/static/css/styles.css?v=11")
 
     def test_offline_page_explains_data_protection(self):
         response = self.client.get(
