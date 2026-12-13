@@ -9,27 +9,26 @@
 <h1>{% translate "Table tennis, organized." %}</h1>
 <p class="public-lead">{% translate "Keep matches, training, competitions and finances in one place." %}</p>
 <p>{% translate "A workspace for athletes, coaches and clubs who want a clear view of their sporting routine." %}</p>
-<div class="public-actions"><a class="primary-button" href="{% url 'accounts:register' %}">{% translate "Try free for 30 days" %}</a><a class="secondary-button" href="#product">{% translate "See how it works" %}</a></div>
-<p class="public-trial-note">{% translate "No card required. Your trial starts after email confirmation." %}</p></div>
+<div class="public-actions"><a class="primary-button" href="{% url 'accounts:register' %}">{% translate "Create account" %}</a><a class="secondary-button" href="#product">{% translate "See how it works" %}</a></div>
+<p class="public-trial-note">{% translate "No card or subscription required." %}</p></div>
 <div id="product" class="public-preview"><p class="public-demo-label">{% translate "Product preview · fictional demonstration data" %}</p>
 {% include 'includes/season_summary.html' with players_count=1 matches_played=12 wins=8 losses=4 win_rate=67 sets_won=28 sets_lost=18 current_streak=2 %}
 </div></section>
 <section id="how-it-works" class="public-section"><p class="eyebrow">{% translate "How it works" %}</p><h2>{% translate "From your first match to your next competition" %}</h2>
 <ol class="public-steps">
-<li><h3>{% translate "Create your account" %}</h3><p>{% translate "Choose your profile and confirm your email to start your Individual trial." %}</p></li>
+<li><h3>{% translate "Create your account" %}</h3><p>{% translate "Choose your profile and confirm your email." %}</p></li>
 <li><h3>{% translate "Record your routine" %}</h3><p>{% translate "Add your player profile, a match or your next training session." %}</p></li>
 <li><h3>{% translate "Follow your progress" %}</h3><p>{% translate "Review results and keep your calendar and finances organized." %}</p></li>
 </ol></section>
 <section class="public-section"><h2>{% translate "Tools for your role" %}</h2><div class="public-roles">
 <article><h3>{% translate "Athletes" %}</h3><p>{% translate "Keep your match history, statistics and sporting commitments together." %}</p></article>
 <article><h3>{% translate "Coaches" %}</h3><p>{% translate "Organize player profiles, training sessions and competitive results." %}</p></article>
-<article><h3>{% translate "Clubs" %}</h3><p>{% translate "Plan activities and track players and finances, with capacity according to your plan." %}</p></article>
-</div><a href="{% url 'subscriptions:plans' %}">{% translate "View plans" %} →</a></section>
+<article><h3>{% translate "Clubs" %}</h3><p>{% translate "Plan activities and track players and finances." %}</p></article>
+</div></section>
 <section id="help" class="public-section public-help"><div><h2>{% translate "Questions before you start" %}</h2>
-<details open><summary>{% translate "What is included in the trial?" %}</summary><p>{% translate "30 days of the Individual plan, with one player profile, matches, calendar, competitions, finances and notes." %}</p></details>
-<details><summary>{% translate "What happens after 30 days?" %}</summary><p>{% translate "The free period ends. No card is requested at registration, and registration does not authorize a subscription charge. Check Plans for access and subscription options." %}</p></details>
+<details open><summary>{% translate "Free access" %}</summary><p>{% translate "No card or subscription required." %}</p></details>
 <details><summary>{% translate "I did not receive the confirmation email." %}</summary><p>{% translate "Check spam and the address used at registration. You can request a new link or contact support." %}</p><a href="{% url 'accounts:resend_activation' %}">{% translate "Request a new verification link" %}</a></details>
 <details><summary>{% translate "Can I use it on my phone?" %}</summary><p>{% translate "Use ETM Manager in your phone browser. Google Play availability depends on the current release and test eligibility." %}</p></details></div>
-<aside><h3>{% translate "Need help getting started?" %}</h3><a href="mailto:{{ support_email }}">{% translate "Contact support" %}</a><p>{{ support_email }}</p><p>{% translate "Do not send passwords or verification links. Describe the screen and the problem." %}</p><a class="primary-button" href="{% url 'accounts:register' %}">{% translate "Try free for 30 days" %}</a></aside>
+<aside><h3>{% translate "Need help getting started?" %}</h3><a href="mailto:{{ support_email }}">{% translate "Contact support" %}</a><p>{{ support_email }}</p><p>{% translate "Do not send passwords or verification links. Describe the screen and the problem." %}</p><a class="primary-button" href="{% url 'accounts:register' %}">{% translate "Create account" %}</a></aside>
 </section></div>
 {% endblock %}
