@@ -394,6 +394,8 @@ PASSWORD_RESET_TIMEOUT = int(
 
 # Billing is deliberately opt-in. Deploying this code cannot create charges
 # until the flag and all provider credentials are configured explicitly.
+# Free access takes precedence over legacy billing environment variables.
+FREE_ACCESS = True
 STRIPE_BILLING_ENABLED = env_bool("STRIPE_BILLING_ENABLED", False)
 STRIPE_LIVE_MODE = env_bool("STRIPE_LIVE_MODE", False)
 STRIPE_PUBLISHABLE_KEY = os.getenv("STRIPE_PUBLISHABLE_KEY", "").strip()

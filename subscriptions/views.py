@@ -20,6 +20,8 @@ from subscriptions.services import (
 
 
 def plans(request):
+    if settings.FREE_ACCESS:
+        return redirect("dashboard:home" if request.user.is_authenticated else "home")
     is_android_app = request.GET.get("platform") == "android"
     current_plan = None
     current_subscription = None
@@ -63,6 +65,8 @@ def plans(request):
 @login_required
 @require_POST
 def create_checkout(request):
+    if settings.FREE_ACCESS:
+        return redirect("dashboard:home" if request.user.is_authenticated else "home")
     if request.POST.get("platform") == "android":
         messages.info(
             request,
@@ -92,6 +96,8 @@ def create_checkout(request):
 @login_required
 @require_POST
 def billing_portal(request):
+    if settings.FREE_ACCESS:
+        return redirect("dashboard:home" if request.user.is_authenticated else "home")
     if request.POST.get("platform") == "android":
         messages.info(
             request,

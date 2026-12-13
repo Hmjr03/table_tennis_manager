@@ -12,6 +12,7 @@ from planning.models import CalendarEvent
 
 
 @override_settings(SUBSCRIPTION_ACCESS_ENFORCED=True, STRIPE_LIVE_MODE=True)
+@override_settings(FREE_ACCESS=False)
 class ReviewAccessTests(TestCase):
     def setUp(self):
         User = get_user_model()

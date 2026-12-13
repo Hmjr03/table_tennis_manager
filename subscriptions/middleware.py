@@ -22,7 +22,7 @@ class SubscriptionAccessMiddleware:
         return self.get_response(request)
 
     def _requires_subscription(self, request):
-        if not settings.SUBSCRIPTION_ACCESS_ENFORCED:
+        if settings.FREE_ACCESS or not settings.SUBSCRIPTION_ACCESS_ENFORCED:
             return False
         if not request.user.is_authenticated:
             return False

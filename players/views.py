@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q
@@ -13,6 +14,8 @@ from subscriptions.models import Subscription
 
 
 def _player_limit_for(user):
+    if settings.FREE_ACCESS:
+        return None
     subscription, _created = Subscription.objects.get_or_create(user=user)
     effective_plan = Subscription.Plan.ORGANIZATION if subscription.has_closed_test_access else subscription.plan
     return plan_definition(effective_plan).player_limit

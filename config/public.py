@@ -2,7 +2,7 @@ from django.http import HttpResponse
 from django.urls import reverse
 from django.utils.translation import gettext as _
 
-PUBLIC_PAGES = ('home', 'subscriptions:plans', 'legal:privacy', 'legal:terms')
+PUBLIC_PAGES = ('home', 'legal:privacy', 'legal:terms')
 ORIGIN = 'https://escolatmmanager.com'
 
 
@@ -13,7 +13,7 @@ def public_metadata(request):
         'seo_indexable': indexable,
         'seo_canonical': ORIGIN + request.path if indexable else '',
         'seo_description': _(
-            'Organize matches, training, competitions and finances. Try ETM Manager for 30 days without a card.'
+            'Keep matches, training, competitions and finances in one place.'
         ) if name == 'home' else _('ETM Manager - Track players, matches and performance.'),
     }
 

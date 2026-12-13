@@ -69,9 +69,6 @@
                     {% translate "Notes" %}
                 </a>
 
-                <a href="{% url 'subscriptions:plans' %}"{% if request.resolver_match.app_name == "subscriptions" %} aria-current="page"{% endif %}>
-                    {% translate "Plans" %}
-                </a>
 
                 <form action="{% url 'set_language' %}" method="post" class="language-switcher">
                     {% csrf_token %}
@@ -107,15 +104,13 @@
                     {% translate "Login" %}
                 </a>
 
-                <a href="{% url 'subscriptions:plans' %}">
-                    {% translate "Plans" %}
-                </a>
+
 
                 <a
                     href="{% url 'accounts:register' %}"
                     class="nav-register"
                 >
-                    {% translate "Try free for 30 days" %}
+                    {% translate "Create account" %}
                 </a>
 
             {% endif %}

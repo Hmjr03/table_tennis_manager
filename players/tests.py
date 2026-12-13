@@ -1,7 +1,7 @@
 from datetime import date, timedelta
 
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
@@ -372,6 +372,11 @@ class PlayerCreateViewTests(PlayerTestMixin, TestCase):
             _("Last name must contain at least 2 characters."),
         )
 
+    def test_free_access_allows_another_player(self):
+        self.create_player(self.user)
+        self.assertEqual(self.client.get(self.url).status_code, 200)
+
+    @override_settings(FREE_ACCESS=False)
     def test_individual_plan_cannot_exceed_one_player_profile(self):
         self.create_player(self.user)
 

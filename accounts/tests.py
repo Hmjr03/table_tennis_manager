@@ -330,7 +330,7 @@ class EmailVerificationTests(TestCase):
         return User.objects.get(username="new-athlete")
 
     @override_settings(
-        SUBSCRIPTION_TRIAL_ENABLED=True,
+        FREE_ACCESS=False, SUBSCRIPTION_TRIAL_ENABLED=True,
         SUBSCRIPTION_TRIAL_DAYS=30,
     )
     def test_valid_link_activates_and_logs_user_in(self):
@@ -365,7 +365,7 @@ class EmailVerificationTests(TestCase):
             str(user.pk),
         )
 
-    @override_settings(SUBSCRIPTION_TRIAL_ENABLED=True)
+    @override_settings(FREE_ACCESS=False, SUBSCRIPTION_TRIAL_ENABLED=True)
     def test_activation_email_explains_when_trial_starts(self):
         self.register_user()
 

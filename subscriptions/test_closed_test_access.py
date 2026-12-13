@@ -13,6 +13,7 @@ from subscriptions.signals import grant_authorized_closed_test_access
 
 @override_settings(SUBSCRIPTION_TRIAL_ENABLED=True, SUBSCRIPTION_TRIAL_DAYS=7,
                    SUBSCRIPTION_ACCESS_ENFORCED=True)
+@override_settings(FREE_ACCESS=False)
 class ClosedTestAccessTests(TestCase):
     def setUp(self):
         self.user = get_user_model().objects.create_user(

@@ -59,7 +59,7 @@ def _stripe():
 
 
 def _require_enabled(*, webhook=False):
-    if not settings.STRIPE_BILLING_ENABLED:
+    if (settings.FREE_ACCESS and not webhook) or not settings.STRIPE_BILLING_ENABLED:
         raise BillingDisabled(_("Paid subscriptions are not active yet."))
 
     required = [settings.STRIPE_SECRET_KEY]
