@@ -140,7 +140,7 @@ class Subscription(models.Model):
 
     @property
     def has_product_access(self):
-        return self.has_closed_test_access or self.complimentary_access or self.has_paid_access or self.is_trial_active
+        return settings.FREE_ACCESS or self.has_closed_test_access or self.complimentary_access or self.has_paid_access or self.is_trial_active
 
     @property
     def has_closed_test_access(self):

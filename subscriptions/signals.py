@@ -13,7 +13,7 @@ from subscriptions.models import ClosedTestInvitation
 
 @receiver(user_logged_in)
 def grant_authorized_closed_test_access(sender, user, **kwargs):
-    if not user.is_active:
+    if settings.FREE_ACCESS or not user.is_active:
         return
     digest = sha256(user.email.strip().lower().encode()).hexdigest()
     with transaction.atomic():
@@ -34,7 +34,7 @@ def grant_authorized_closed_test_access(sender, user, **kwargs):
 def create_starter_subscription(sender, instance, created, **kwargs):
     if created:
         defaults = {}
-        if settings.SUBSCRIPTION_TRIAL_ENABLED:
+        if not settings.FREE_ACCESS and settings.SUBSCRIPTION_TRIAL_ENABLED:
             defaults = {
                 "plan": Subscription.Plan.STARTER,
                 "status": Subscription.Status.TRIALING,

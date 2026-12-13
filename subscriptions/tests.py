@@ -18,6 +18,7 @@ from subscriptions.services import (
 User = get_user_model()
 
 
+@override_settings(FREE_ACCESS=False)
 class SubscriptionFoundationTests(TestCase):
     def test_new_user_receives_starter_subscription(self):
         user = User.objects.create_user(
@@ -143,6 +144,7 @@ class SubscriptionFoundationTests(TestCase):
         )
 
 
+@override_settings(FREE_ACCESS=False)
 class BillingSafetyTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(
@@ -215,6 +217,7 @@ class BillingSafetyTests(TestCase):
         )
 
 
+@override_settings(FREE_ACCESS=False)
 class ProfessionalTrialTests(TestCase):
     @override_settings(
         SUBSCRIPTION_TRIAL_ENABLED=True,
@@ -345,6 +348,7 @@ class ProfessionalTrialTests(TestCase):
         self.assertEqual(response.status_code, 200)
 
 
+@override_settings(FREE_ACCESS=False)
 class StripeEnvironmentIsolationTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(
