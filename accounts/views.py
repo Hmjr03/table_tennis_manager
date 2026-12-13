@@ -84,7 +84,7 @@ def activate(request, uidb64, token):
             user.is_active = True
             user.save(update_fields=["is_active"])
 
-            if settings.SUBSCRIPTION_TRIAL_ENABLED:
+            if not settings.FREE_ACCESS and settings.SUBSCRIPTION_TRIAL_ENABLED:
                 subscription, _ = Subscription.objects.get_or_create(
                     user=user,
                 )
