@@ -1,5 +1,5 @@
 {% load static %}
-const CACHE_VERSION = "etm-static-v7";
+const CACHE_VERSION = "etm-static-v8";
 const CACHE_PREFIX = "etm-static-";
 const OFFLINE_URL = "{% url 'offline' %}";
 const PRECACHE_URLS = [
@@ -51,3 +51,4 @@ self.addEventListener("fetch", (event) => {
         );
     }
 });
+
