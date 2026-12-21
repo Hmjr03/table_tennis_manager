@@ -2933,3 +2933,13 @@ msgstr "Elige tu perfil y confirma tu correo."
 
 msgid "Plan activities and track players and finances."
 msgstr "Planifica actividades y gestiona deportistas y finanzas."
+
+
+msgid "Manage your account, security and privacy from one place."
+msgstr "Gestiona tu cuenta, seguridad y privacidad desde un solo lugar."
+
+msgid "Account access"
+msgstr "Acceso a la cuenta"
+
+msgid "Your access has no expiration date or player limit."
+msgstr "Tu acceso no tiene fecha de vencimiento ni límite de jugadores."
