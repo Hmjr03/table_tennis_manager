@@ -26,6 +26,7 @@ from accounts.services import (
     send_account_deletion_email,
 )
 from subscriptions.models import Subscription
+from subscriptions.catalog import plan_definition
 
 
 def home(request):
@@ -144,6 +145,39 @@ def privacy_center(request):
 
 
 @login_required
+@never_cache
+def account_center(request):
+    subscription = None
+    plan = None
+    player_limit = None
+    if not settings.FREE_ACCESS:
+        subscription = Subscription.objects.filter(user=request.user).first()
+        plan_code = subscription.plan if subscription else Subscription.Plan.STARTER
+        if subscription and subscription.has_closed_test_access:
+            plan_code = Subscription.Plan.ORGANIZATION
+        plan = plan_definition(plan_code)
+        player_limit = plan.player_limit
+    players_used = request.user.players.count()
+    capacity_percent = (
+        min(round(players_used / player_limit * 100), 100)
+        if player_limit else 0
+    )
+
+    return render(
+        request,
+        "accounts/account_center.html",
+        {
+            "subscription": subscription,
+            "plan": plan,
+            "player_limit": player_limit,
+            "capacity_used": min(players_used, player_limit) if player_limit else 0,
+            "players_used": players_used,
+            "capacity_percent": capacity_percent,
+        },
+    )
+
+
+@login_required
 @require_POST
 @never_cache
 def export_account_data(request):
@@ -255,3 +289,4 @@ def delete_via_email(request, uidb64, token):
 @login_required
 def dashboard(request):
     return redirect("dashboard:home")
+
