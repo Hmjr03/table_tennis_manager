@@ -207,6 +207,175 @@ class AuthenticationTests(TestCase):
         self.assertNotIn("_auth_user_id", self.client.session)
 
 
+@override_settings(FREE_ACCESS=True)
+class AccountCenterTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="account-owner",
+            email="owner@example.com",
+            first_name="Account",
+            last_name="Owner",
+            password="OriginalPass123!",
+            role=User.Role.COACH,
+        )
+        self.other_user = User.objects.create_user(
+            username="other-owner",
+            email="other-owner@example.com",
+            password="OriginalPass123!",
+        )
+
+    def test_account_center_requires_authentication(self):
+        response = self.client.get(reverse("accounts:account_center"))
+
+        self.assertRedirects(
+            response,
+            f"{reverse('accounts:login')}?next={reverse('accounts:account_center')}",
+        )
+
+    def test_account_center_shows_own_identity_and_unlimited_free_access(self):
+        Player.objects.create(
+            user=self.user,
+            first_name="Visible",
+            last_name="Athlete",
+        )
+        Player.objects.create(
+            user=self.other_user,
+            first_name="Private",
+            last_name="Athlete",
+        )
+        self.client.force_login(self.user)
+
+        response = self.client.get(reverse("accounts:account_center"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Account Owner")
+        self.assertContains(response, "owner@example.com")
+        self.assertContains(response, "Free access")
+        self.assertContains(response, "no expiration date or player limit")
+        self.assertEqual(response.context["players_used"], 1)
+        self.assertNotContains(response, "Private Athlete")
+        self.assertNotContains(response, "card number")
+        self.assertNotContains(response, "checkout")
+        self.assertNotContains(response, "other-owner@example.com")
+        self.assertNotContains(response, 'role="progressbar"')
+        self.assertNotContains(response, reverse("subscriptions:plans"))
+        self.assertIn("no-store", response.headers["Cache-Control"])
+
+    def test_password_pages_require_authentication(self):
+        for name in ("password_change", "password_change_done"):
+            with self.subTest(name=name):
+                path = reverse(f"accounts:{name}")
+                self.assertRedirects(
+                    self.client.get(path),
+                    f"{reverse('accounts:login')}?next={path}",
+                )
+
+    def test_free_access_ignores_expired_subscription_and_enabled_billing(self):
+        from subscriptions.models import Subscription
+
+        Subscription.objects.update_or_create(
+            user=self.user,
+            defaults={
+                "status": Subscription.Status.TRIALING,
+                "trial_ends_at": timezone.now() - timedelta(days=1),
+            },
+        )
+        self.client.force_login(self.user)
+        with self.settings(STRIPE_BILLING_ENABLED=True):
+            response = self.client.get(reverse("accounts:account_center"))
+        self.assertContains(response, "Free access")
+        self.assertNotContains(response, "Compare plans")
+        self.assertIsNone(response.context["plan"])
+        self.assertIsNone(response.context["player_limit"])
+
+    def test_account_center_does_not_create_subscription(self):
+        from subscriptions.models import Subscription
+
+        Subscription.objects.filter(user=self.user).delete()
+        self.client.force_login(self.user)
+        self.client.get(reverse("accounts:account_center"))
+        self.assertFalse(Subscription.objects.filter(user=self.user).exists())
+
+    @override_settings(FREE_ACCESS=False)
+    def test_future_paid_mode_uses_current_catalog_and_closed_test_capacity(self):
+        from subscriptions.models import Subscription
+
+        subscription, _created = Subscription.objects.update_or_create(
+            user=self.user,
+            defaults={"plan": Subscription.Plan.PROFESSIONAL},
+        )
+        self.client.force_login(self.user)
+        response = self.client.get(reverse("accounts:account_center"))
+        self.assertContains(response, "Professional")
+        self.assertEqual(response.context["player_limit"], 5)
+        subscription.closed_test_ends_at = timezone.now() + timedelta(days=7)
+        subscription.save(update_fields=["closed_test_ends_at"])
+        response = self.client.get(reverse("accounts:account_center"))
+        self.assertEqual(response.context["player_limit"], 300)
+
+    def test_wrong_current_password_and_mismatched_confirmation_are_rejected(self):
+        self.client.force_login(self.user)
+        for old_password, confirmation in (
+            ("WrongPass123!", "UpdatedPass456!"),
+            ("OriginalPass123!", "DifferentPass456!"),
+        ):
+            with self.subTest(old_password=old_password):
+                response = self.client.post(reverse("accounts:password_change"), {
+                    "old_password": old_password,
+                    "new_password1": "UpdatedPass456!",
+                    "new_password2": confirmation,
+                })
+                self.assertEqual(response.status_code, 200)
+                self.assertTrue(response.context["form"].errors)
+                self.user.refresh_from_db()
+                self.assertTrue(self.user.check_password("OriginalPass123!"))
+
+    def test_account_center_links_to_security_and_privacy_controls(self):
+        self.client.force_login(self.user)
+        response = self.client.get(reverse("accounts:account_center"))
+        self.assertContains(response, reverse("accounts:password_change"))
+        self.assertContains(response, reverse("accounts:privacy_center"))
+
+    def test_authenticated_user_can_change_password_and_stays_logged_in(self):
+        self.client.force_login(self.user)
+
+        response = self.client.post(
+            reverse("accounts:password_change"),
+            {
+                "old_password": "OriginalPass123!",
+                "new_password1": "UpdatedPass456!",
+                "new_password2": "UpdatedPass456!",
+            },
+            follow=True,
+        )
+
+        self.assertRedirects(response, reverse("accounts:password_change_done"))
+        self.assertContains(response, "Password updated")
+        self.assertIn("_auth_user_id", self.client.session)
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password("UpdatedPass456!"))
+
+    def test_account_center_is_available_in_portuguese_and_spanish(self):
+        self.client.force_login(self.user)
+        expectations = (
+            ("pt-br", "Minha conta", "Treinador"),
+            ("es", "Mi cuenta", "Entrenador"),
+        )
+
+        for language, title, role in expectations:
+            with self.subTest(language=language):
+                response = self.client.post(
+                    reverse("set_language"),
+                    {
+                        "language": language,
+                        "next": reverse("accounts:account_center"),
+                    },
+                    follow=True,
+                )
+                self.assertContains(response, title)
+                self.assertContains(response, role)
+
+
 @override_settings(
     EMAIL_BACKEND=(
         "django.core.mail.backends.locmem.EmailBackend"
@@ -677,3 +846,4 @@ class ExternalAccountDeletionTests(TestCase):
         self.assertFalse(
             User.objects.filter(username="external-delete").exists()
         )
+

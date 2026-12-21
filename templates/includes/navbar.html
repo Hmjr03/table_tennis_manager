@@ -69,6 +69,10 @@
                     {% translate "Notes" %}
                 </a>
 
+                <a href="{% url 'accounts:account_center' %}"{% if request.resolver_match.app_name == "accounts" %} aria-current="page"{% endif %}>
+                    {% translate "My account" %}
+                </a>
+
 
                 <form action="{% url 'set_language' %}" method="post" class="language-switcher">
                     {% csrf_token %}
@@ -120,3 +124,4 @@
     </div>
 
 </header>
+

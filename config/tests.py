@@ -293,12 +293,12 @@ class ProgressiveWebAppTests(TestCase):
     def test_service_worker_uses_current_static_cache_version(self):
         response = self.client.get(reverse("service-worker"))
 
-        self.assertContains(response, 'CACHE_VERSION = "etm-static-v7"')
+        self.assertContains(response, 'CACHE_VERSION = "etm-static-v8"')
 
     def test_stylesheet_url_changes_with_the_current_interface_release(self):
         response = self.client.get(reverse("accounts:login"))
 
-        self.assertContains(response, "/static/css/styles.css?v=11")
+        self.assertContains(response, "/static/css/styles.css?v=12")
 
     def test_offline_page_explains_data_protection(self):
         response = self.client.get(
@@ -446,3 +446,4 @@ class DatabaseBackupTests(TestCase):
         self.assertEqual(environment["PGPASSWORD"], "private-password")
         self.assertIn("--format=custom", command)
         mocked_run.assert_called_once()
+
