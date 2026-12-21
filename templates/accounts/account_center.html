@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "My account" %} | Table Tennis Manager{% endblock %}
+
+{% block content %}
+<section class="account-center page-section">
+    <header class="account-center-hero">
+        <div>
+            <p class="eyebrow">{% translate "Account center" %}</p>
+            <h1>{% translate "My account" %}</h1>
+            <p class="page-subtitle">{% translate "Manage your account, security and privacy from one place." %}</p>
+        </div>
+        <span class="account-status-badge">{% translate "Account active" %}</span>
+    </header>
+
+    <div class="account-overview-grid">
+        <article class="account-panel account-identity-panel">
+            <div class="account-panel-heading">
+                <div>
+                    <p class="eyebrow">{% translate "Profile" %}</p>
+                    <h2>{% translate "Account information" %}</h2>
+                </div>
+                <span class="account-avatar" aria-hidden="true">{{ user.first_name|default:user.username|first }}{{ user.last_name|first }}</span>
+            </div>
+            <dl class="account-detail-list">
+                <div><dt>{% translate "Name" %}</dt><dd>{{ user.get_full_name|default:user.username }}</dd></div>
+                <div><dt>{% translate "Email address" %}</dt><dd>{{ user.email }}</dd></div>
+                <div><dt>{% translate "Account type" %}</dt><dd>{{ user.get_role_display }}</dd></div>
+                <div><dt>{% translate "Member since" %}</dt><dd>{{ user.date_joined|date:"DATE_FORMAT" }}</dd></div>
+            </dl>
+        </article>
+
+        <article class="account-panel account-plan-panel">
+            {% if free_access %}
+            <div class="account-panel-heading">
+                <div>
+                    <p class="eyebrow">{% translate "Account access" %}</p>
+                    <h2>{% translate "Free access" %}</h2>
+                </div>
+            </div>
+            <p>{% translate "No card or subscription required." %}</p>
+            <p>{% translate "Your access has no expiration date or player limit." %}</p>
+            <dl class="account-detail-list">
+                <div><dt>{% translate "Players" %}</dt><dd>{{ players_used }}</dd></div>
+            </dl>
+            <a href="{% url 'players:list' %}" class="secondary-button">{% translate "Players" %}</a>
+            {% else %}
+            <div class="account-panel-heading">
+                <div>
+                    <p class="eyebrow">{% translate "Subscription" %}</p>
+                    <h2>{{ plan.name }}</h2>
+                </div>
+                <span class="current-plan-badge">{% translate "Current plan" %}</span>
+            </div>
+            <p>{{ plan.description }}</p>
+            <div class="account-capacity-copy">
+                <strong>{% translate "Player capacity" %}</strong>
+                <span>{{ players_used }} / {{ player_limit }}</span>
+            </div>
+            <div class="account-capacity" role="progressbar" aria-label="{% translate 'Player capacity' %}" aria-valuenow="{{ capacity_used }}" aria-valuemin="0" aria-valuemax="{{ player_limit }}">
+                <span style="width: {{ capacity_percent }}%"></span>
+            </div>
+            <a href="{% url 'subscriptions:plans' %}" class="secondary-button">{% translate "Compare plans" %}</a>
+            {% endif %}
+        </article>
+    </div>
+
+    <section class="account-actions" aria-labelledby="account-actions-title">
+        <div class="dashboard-section-heading">
+            <div><p class="eyebrow">{% translate "Control center" %}</p><h2 id="account-actions-title">{% translate "Security and privacy" %}</h2></div>
+        </div>
+        <div class="account-action-grid">
+            <article class="account-action-card">
+                <span class="account-action-icon" aria-hidden="true">●</span>
+                <div><h3>{% translate "Password" %}</h3><p>{% translate "Update your password while keeping your current session secure." %}</p></div>
+                <a href="{% url 'accounts:password_change' %}">{% translate "Change password" %} →</a>
+            </article>
+            <article class="account-action-card">
+                <span class="account-action-icon" aria-hidden="true">↓</span>
+                <div><h3>{% translate "Privacy and data" %}</h3><p>{% translate "Download your information or review account deletion controls." %}</p></div>
+                <a href="{% url 'accounts:privacy_center' %}">{% translate "Open privacy center" %} →</a>
+            </article>
+        </div>
+    </section>
+</section>
+{% endblock %}
+
